@@ -60,6 +60,13 @@
             <div class="warning-text">
                 <strong>⚠️ Onaylamamız durumunda burs başvurunuz değerlendirmeye alınmayacaktır.</strong>
             </div>
+            
+            <div class="tc-input-container">
+                <label for="tcKimlikInput" class="tc-label">TC Kimlik No *</label>
+                <input type="text" id="tcKimlikInput" class="tc-input" placeholder="12345678901" maxlength="11" />
+                <span id="tcError" class="tc-error" style="display: none;"></span>
+            </div>
+            
             <div class="checkbox-container">
                 <input type="checkbox" id="taahhutCheck" />
                 <label for="taahhutCheck">Taahhütnameyi okudum ve kabul ediyorum</label>
@@ -80,21 +87,92 @@ function showTaahhutname() {
 function closeTaahhutname() {
     document.getElementById('taahhutModal').style.display = 'none';
     document.getElementById('taahhutCheck').checked = false;
+    document.getElementById('tcKimlikInput').value = '';
+    document.getElementById('tcError').style.display = 'none';
     document.getElementById('confirmBtn').disabled = true;
 }
 
-function confirmTaahhut() {
-    if (document.getElementById('taahhutCheck').checked) {
-        // Taahhütname onaylandı, başvuru formuna yönlendir
-        window.location.href = '@Url.Action("Index", "Basvuru")';
-        closeTaahhutname();
+async function confirmTaahhut() {
+    const tcKimlik = document.getElementById('tcKimlikInput').value.trim();
+    const taahhutChecked = document.getElementById('taahhutCheck').checked;
+    
+    // TC Kimlik kontrolü
+    if (!tcKimlik) {
+        showTCError('TC Kimlik No giriniz');
+        return;
     }
+    
+    if (tcKimlik.length !== 11) {
+        showTCError('TC Kimlik No 11 haneli olmalıdır');
+        return;
+    }
+    
+    if (!/^[0-9]+$/.test(tcKimlik)) {
+        showTCError('TC Kimlik No sadece rakamlardan oluşmalıdır');
+        return;
+    }
+    
+    if (!taahhutChecked) {
+        alert('Lütfen taahhütnameyi kabul ediniz');
+        return;
+    }
+    
+    try {
+        // TC Kimlik No ile mevcut başvuru kontrolü
+        const response = await fetch('/Basvuru/CheckTCKimlik', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(tcKimlik)
+        });
+        
+        const result = await response.json();
+        
+        if (result.exists) {
+            // Mevcut başvuru var, düzenleme sayfasına yönlendir
+            if (confirm('Bu TC Kimlik No ile daha önce başvuru yapılmış. Mevcut başvurunuzu düzenlemek ister misiniz?')) {
+                window.location.href = `/Basvuru/Duzenle/${result.applicationId}`;
+            }
+        } else {
+            // Yeni başvuru, normal forma yönlendir
+            window.location.href = '/Basvuru/Index?tcKimlik=' + encodeURIComponent(tcKimlik);
+        }
+        
+        closeTaahhutname();
+    } catch (error) {
+        showTCError('Bir hata oluştu. Lütfen tekrar deneyiniz.');
+    }
+}
+
+function showTCError(message) {
+    const errorElement = document.getElementById('tcError');
+    errorElement.textContent = message;
+    errorElement.style.display = 'block';
+}
+
+function hideTCError() {
+    document.getElementById('tcError').style.display = 'none';
 }
 
 // Checkbox durumuna göre onay butonunu aktif/pasif yap
 document.getElementById('taahhutCheck').addEventListener('change', function() {
-    document.getElementById('confirmBtn').disabled = !this.checked;
+    updateConfirmButton();
 });
+
+// TC Kimlik input kontrolü
+document.getElementById('tcKimlikInput').addEventListener('input', function(e) {
+    // Sadece rakam girişi
+    this.value = this.value.replace(/[^0-9]/g, '');
+    hideTCError();
+    updateConfirmButton();
+});
+
+function updateConfirmButton() {
+    const tcKimlik = document.getElementById('tcKimlikInput').value.trim();
+    const taahhutChecked = document.getElementById('taahhutCheck').checked;
+    document.getElementById('confirmBtn').disabled = !(tcKimlik.length === 11 && taahhutChecked);
+}
 
 // Modal dışına tıklanınca kapatma
 document.getElementById('taahhutModal').addEventListener('click', function(e) {

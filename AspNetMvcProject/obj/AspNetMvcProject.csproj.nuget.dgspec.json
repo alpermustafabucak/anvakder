@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\ws\\github\\anvakder\\src\\anvakder\\AspNetMvcProject\\AspNetMvcProject.csproj": {}
+    "d:\\ws\\github\\anvakder\\src\\anvakder\\AspNetMvcProject\\AspNetMvcProject.csproj": {}
   },
   "projects": {
-    "D:\\ws\\github\\anvakder\\src\\anvakder\\AspNetMvcProject\\AspNetMvcProject.csproj": {
+    "d:\\ws\\github\\anvakder\\src\\anvakder\\AspNetMvcProject\\AspNetMvcProject.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\ws\\github\\anvakder\\src\\anvakder\\AspNetMvcProject\\AspNetMvcProject.csproj",
+        "projectUniqueName": "d:\\ws\\github\\anvakder\\src\\anvakder\\AspNetMvcProject\\AspNetMvcProject.csproj",
         "projectName": "AspNetMvcProject",
-        "projectPath": "D:\\ws\\github\\anvakder\\src\\anvakder\\AspNetMvcProject\\AspNetMvcProject.csproj",
+        "projectPath": "d:\\ws\\github\\anvakder\\src\\anvakder\\AspNetMvcProject\\AspNetMvcProject.csproj",
         "packagesPath": "C:\\Users\\KOZANSAN\\.nuget\\packages\\",
-        "outputPath": "D:\\ws\\github\\anvakder\\src\\anvakder\\AspNetMvcProject\\obj\\",
+        "outputPath": "d:\\ws\\github\\anvakder\\src\\anvakder\\AspNetMvcProject\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files\\DevExpress 25.1\\Components\\Offline Packages",

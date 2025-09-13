@@ -1,17 +1,25 @@
 @model AspNetMvcProject.Models.Basvurular
 
 @{
-    ViewData["Title"] = "Burs Başvuru Formu";
+    ViewData["Title"] = ViewBag.IsEdit == true ? "Burs Başvuru Güncelleme" : "Burs Başvuru Formu";
+    bool isEdit = ViewBag.IsEdit == true;
 }
 
 <div class="form-container">
     <div class="form-header">
-        <h1 class="form-title">🎓 ANVAKDER Burs Başvuru Formu</h1>
-        <p class="form-subtitle">Lütfen tüm bilgileri eksiksiz doldurunuz</p>
+        <h1 class="form-title">🎓 ANVAKDER @(isEdit ? "Burs Başvuru Güncelleme" : "Burs Başvuru Formu")</h1>
+        <p class="form-subtitle">@(isEdit ? "Başvuru bilgilerinizi güncelleyebilirsiniz" : "Lütfen tüm bilgileri eksiksiz doldurunuz")</p>
     </div>
 
-    <form asp-action="Index" method="post" class="basvuru-form" enctype="multipart/form-data">
+    <form asp-action="@(isEdit ? "Duzenle" : "Index")" method="post" class="basvuru-form" enctype="multipart/form-data">
         @Html.AntiForgeryToken()
+        
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="BasvuruTarihi" />
+            <input type="hidden" asp-for="BasvuruDurumu" />
+        }
         
         <!-- Hata Mesajları -->
         @if (!ViewData.ModelState.IsValid)
@@ -269,13 +277,22 @@
         <!-- Form Butonları -->
         <div class="form-actions">
             <button type="button" class="btn btn-secondary" onclick="history.back()">⬅️ Geri Dön</button>
-            <button type="submit" class="btn btn-primary">📤 Başvuru Gönder</button>
+            <button type="submit" class="btn btn-primary">@(isEdit ? "💾 Başvuru Güncelle" : "📤 Başvuru Gönder")</button>
         </div>
     </form>
 </div>
 
 @section Scripts {
     <script>
+        // URL'den TC Kimlik parametresini al ve formu doldur
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tcKimlik = urlParams.get('tcKimlik');
+            if (tcKimlik && !@Json.Serialize(isEdit)) {
+                document.querySelector('input[name="TCKimlik"]').value = tcKimlik;
+            }
+        });
+
         // TC Kimlik sadece rakam kontrolü
         document.querySelector('input[name="TCKimlik"]').addEventListener('input', function(e) {
             this.value = this.value.replace(/[^0-9]/g, '');
