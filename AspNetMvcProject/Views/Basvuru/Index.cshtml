@@ -1,0 +1,301 @@
+@model AspNetMvcProject.Models.Basvurular
+
+@{
+    ViewData["Title"] = "Burs Başvuru Formu";
+}
+
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">🎓 ANVAKDER Burs Başvuru Formu</h1>
+        <p class="form-subtitle">Lütfen tüm bilgileri eksiksiz doldurunuz</p>
+    </div>
+
+    <form asp-action="Index" method="post" class="basvuru-form" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        
+        <!-- Hata Mesajları -->
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <h4>⚠️ Lütfen aşağıdaki hataları düzeltiniz:</h4>
+                <div asp-validation-summary="All" class="text-danger"></div>
+            </div>
+        }
+
+        <!-- Kişisel Bilgiler -->
+        <div class="form-section">
+            <h3 class="section-title">👤 Kişisel Bilgiler</h3>
+            
+            <div class="form-row">
+                <div class="form-group required">
+                    <label asp-for="VakfikebirDurum" class="form-label">Vakfıkebirli misiniz?</label>
+                    <select asp-for="VakfikebirDurum" class="form-control">
+                        <option value="">Seçiniz...</option>
+                        <option value="1">Annem</option>
+                        <option value="2">Babam</option>
+                        <option value="3">İkiside</option>
+                        <option value="4">Vakfıkebirli Değilim</option>
+                    </select>
+                    <span asp-validation-for="VakfikebirDurum" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group required">
+                    <label asp-for="Ad" class="form-label">Adınız</label>
+                    <input asp-for="Ad" class="form-control" placeholder="Adınızı giriniz" />
+                    <span asp-validation-for="Ad" class="text-danger"></span>
+                </div>
+                
+                <div class="form-group required">
+                    <label asp-for="Soyad" class="form-label">Soyadınız</label>
+                    <input asp-for="Soyad" class="form-control" placeholder="Soyadınızı giriniz" />
+                    <span asp-validation-for="Soyad" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group required">
+                    <label asp-for="TCKimlik" class="form-label">TC Kimlik No</label>
+                    <input asp-for="TCKimlik" class="form-control" placeholder="12345678901" maxlength="11" />
+                    <span asp-validation-for="TCKimlik" class="text-danger"></span>
+                </div>
+                
+                <div class="form-group required">
+                    <label asp-for="DogumTarihi" class="form-label">Doğum Tarihi</label>
+                    <input asp-for="DogumTarihi" type="date" class="form-control" />
+                    <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group required">
+                    <label asp-for="DogumYeri" class="form-label">Doğum Yeri</label>
+                    <input asp-for="DogumYeri" class="form-control" placeholder="Doğum yerinizi giriniz" />
+                    <span asp-validation-for="DogumYeri" class="text-danger"></span>
+                </div>
+                
+                <div class="form-group required">
+                    <label asp-for="CepNo" class="form-label">Cep Telefonu</label>
+                    <input asp-for="CepNo" class="form-control" placeholder="05XX XXX XX XX" />
+                    <span asp-validation-for="CepNo" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aile Bilgileri -->
+        <div class="form-section">
+            <h3 class="section-title">👨‍👩‍👧‍👦 Aile Bilgileri</h3>
+            
+            <div class="form-row">
+                <div class="form-group required">
+                    <label asp-for="AnneAdi" class="form-label">Anne Adı</label>
+                    <input asp-for="AnneAdi" class="form-control" placeholder="Anne adını giriniz" />
+                    <span asp-validation-for="AnneAdi" class="text-danger"></span>
+                </div>
+                
+                <div class="form-group required">
+                    <label asp-for="BabaAdi" class="form-label">Baba Adı</label>
+                    <input asp-for="BabaAdi" class="form-control" placeholder="Baba adını giriniz" />
+                    <span asp-validation-for="BabaAdi" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="AnneMeslegi" class="form-label">Anne Mesleği</label>
+                    <input asp-for="AnneMeslegi" class="form-control" placeholder="Anne mesleğini giriniz" />
+                    <span asp-validation-for="AnneMeslegi" class="text-danger"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label asp-for="BabaMeslegi" class="form-label">Baba Mesleği</label>
+                    <input asp-for="BabaMeslegi" class="form-control" placeholder="Baba mesleğini giriniz" />
+                    <span asp-validation-for="BabaMeslegi" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="AylikToplamGelir" class="form-label">Ailenizin Aylık Toplam Geliri (TL)</label>
+                    <input asp-for="AylikToplamGelir" type="number" step="0.01" class="form-control" placeholder="0.00" />
+                    <span asp-validation-for="AylikToplamGelir" class="text-danger"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label asp-for="EvDurum" class="form-label">Ailenize Ait Ev Var Mı?</label>
+                    <select asp-for="EvDurum" class="form-control">
+                        <option value="">Seçiniz...</option>
+                        <option value="1">Oturduğumuz ev Bizim</option>
+                        <option value="2">1'den Fazla Evimiz Var</option>
+                        <option value="3">Kira</option>
+                        <option value="4">Lojman</option>
+                    </select>
+                    <span asp-validation-for="EvDurum" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Eğitim Bilgileri -->
+        <div class="form-section">
+            <h3 class="section-title">🎓 Eğitim Bilgileri</h3>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Universite" class="form-label">Üniversite</label>
+                    <input asp-for="Universite" class="form-control" placeholder="Üniversite adını giriniz" />
+                    <span asp-validation-for="Universite" class="text-danger"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label asp-for="Bolum" class="form-label">Bölüm</label>
+                    <input asp-for="Bolum" class="form-control" placeholder="Bölüm adını giriniz" />
+                    <span asp-validation-for="Bolum" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Sinif" class="form-label">Sınıf</label>
+                    <select asp-for="Sinif" class="form-control">
+                        <option value="">Seçiniz...</option>
+                        <option value="1">Hazırlık</option>
+                        <option value="2">1. Sınıf</option>
+                        <option value="3">2. Sınıf</option>
+                        <option value="4">3. Sınıf</option>
+                        <option value="5">4. Sınıf</option>
+                        <option value="6">5. Sınıf</option>
+                        <option value="7">6. Sınıf</option>
+                        <option value="8">Yüksek Lisans</option>
+                        <option value="9">Artık Yıl</option>
+                        <option value="10">Diğer</option>
+                    </select>
+                    <span asp-validation-for="Sinif" class="text-danger"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label asp-for="NotOrtalama" class="form-label">Not Ortalaması</label>
+                    <select asp-for="NotOrtalama" class="form-control">
+                        <option value="">Seçiniz...</option>
+                        <option value="1">Yeni Kazandım</option>
+                        <option value="2">Diğer</option>
+                    </select>
+                    <span asp-validation-for="NotOrtalama" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="SinifTekrar" class="form-label">Sınıf Tekrarınız Var Mı?</label>
+                    <select asp-for="SinifTekrar" class="form-control">
+                        <option value="">Seçiniz...</option>
+                        <option value="1">Evet</option>
+                        <option value="2">Hayır</option>
+                        <option value="3">Diğer</option>
+                    </select>
+                    <span asp-validation-for="SinifTekrar" class="text-danger"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label asp-for="UniversitedeOkuyanKardes" class="form-label">Üniversitede Okuyan Kardeşiniz Var Mı?</label>
+                    <select asp-for="UniversitedeOkuyanKardes" class="form-control">
+                        <option value="">Seçiniz...</option>
+                        <option value="1">Hayır</option>
+                        <option value="2">Evet</option>
+                    </select>
+                    <span asp-validation-for="UniversitedeOkuyanKardes" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ek Bilgiler -->
+        <div class="form-section">
+            <h3 class="section-title">📋 Ek Bilgiler</h3>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="VakfikebirKoy" class="form-label">Vakfıkebir Hangi Köyündesiniz?</label>
+                    <input asp-for="VakfikebirKoy" class="form-control" placeholder="Köy adını giriniz" />
+                    <span asp-validation-for="VakfikebirKoy" class="text-danger"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label asp-for="DernekYonetimiReferans" class="form-label">Dernek Yönetimi Referansınız</label>
+                    <input asp-for="DernekYonetimiReferans" class="form-control" placeholder="Referans kişi adını giriniz" />
+                    <span asp-validation-for="DernekYonetimiReferans" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label asp-for="NedenBursVermeliyiz" class="form-label">Neden Size Burs Vermeliyiz?</label>
+                    <textarea asp-for="NedenBursVermeliyiz" class="form-control" rows="4" placeholder="Kendi durumunuzu ve neden burs almanız gerektiğini açıklayınız..."></textarea>
+                    <span asp-validation-for="NedenBursVermeliyiz" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="IBAN" class="form-label">IBAN</label>
+                    <input asp-for="IBAN" class="form-control" placeholder="TR XX XXXX XXXX XXXX XXXX XXXX XX" />
+                    <span asp-validation-for="IBAN" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onaylar -->
+        <div class="form-section">
+            <h3 class="section-title">✅ Onaylar</h3>
+            
+            <div class="checkbox-group">
+                <div class="form-check required">
+                    <input asp-for="TaahhutOnay" type="checkbox" class="form-check-input" />
+                    <label asp-for="TaahhutOnay" class="form-check-label">
+                        <strong>Taahhütnameyi</strong> okudum ve kabul ediyorum
+                    </label>
+                    <span asp-validation-for="TaahhutOnay" class="text-danger"></span>
+                </div>
+                
+                <div class="form-check required">
+                    <input asp-for="KVKKOnay" type="checkbox" class="form-check-input" />
+                    <label asp-for="KVKKOnay" class="form-check-label">
+                        <strong>KVKK Aydınlatma Metni</strong>ni okudum ve kabul ediyorum
+                    </label>
+                    <span asp-validation-for="KVKKOnay" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Butonları -->
+        <div class="form-actions">
+            <button type="button" class="btn btn-secondary" onclick="history.back()">⬅️ Geri Dön</button>
+            <button type="submit" class="btn btn-primary">📤 Başvuru Gönder</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // TC Kimlik sadece rakam kontrolü
+        document.querySelector('input[name="TCKimlik"]').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Telefon formatı
+        document.querySelector('input[name="CepNo"]').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Form gönderilmeden önce kontrol
+        document.querySelector('.basvuru-form').addEventListener('submit', function(e) {
+            const taahhutOnay = document.querySelector('input[name="TaahhutOnay"]').checked;
+            const kvkkOnay = document.querySelector('input[name="KVKKOnay"]').checked;
+            
+            if (!taahhutOnay || !kvkkOnay) {
+                e.preventDefault();
+                alert('Lütfen tüm onay kutularını işaretleyiniz.');
+                return false;
+            }
+        });
+    </script>
+}
