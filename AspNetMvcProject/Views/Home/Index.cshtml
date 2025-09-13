@@ -132,7 +132,7 @@ async function confirmTaahhut() {
         if (result.exists) {
             // Mevcut başvuru var, düzenleme sayfasına yönlendir
             if (confirm('Bu TC Kimlik No ile daha önce başvuru yapılmış. Mevcut başvurunuzu düzenlemek ister misiniz?')) {
-                window.location.href = `/Basvuru/Duzenle/${result.applicationId}`;
+                window.location.href = `/Basvuru/Duzenle/${result.publicId}`;
             }
         } else {
             // Yeni başvuru, normal forma yönlendir

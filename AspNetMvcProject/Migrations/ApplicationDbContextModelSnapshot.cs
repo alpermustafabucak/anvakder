@@ -129,6 +129,9 @@ namespace AspNetMvcProject.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int?>("Sinif")
                         .HasColumnType("int");
 

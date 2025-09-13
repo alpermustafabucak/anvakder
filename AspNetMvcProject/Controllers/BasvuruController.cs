@@ -39,6 +39,15 @@ namespace AspNetMvcProject.Controllers
                         return View(model);
                     }
 
+                    // Dosyaları işle
+                    await ProcessFileUploadsAsync(model);
+                    
+                    // Eğer dosya yükleme hatası varsa
+                    if (!ModelState.IsValid)
+                    {
+                        return View(model);
+                    }
+
                     model.BasvuruTarihi = DateTime.Now;
                     model.BasvuruDurumu = "Beklemede";
 
@@ -82,7 +91,7 @@ namespace AspNetMvcProject.Controllers
                 {
                     return Json(new { 
                         exists = true, 
-                        applicationId = existingApplication.Id,
+                        publicId = existingApplication.PublicId,
                         message = "Bu TC Kimlik No ile daha önce başvuru yapılmış. Mevcut başvurunuzu düzenlemek ister misiniz?"
                     });
                 }
@@ -95,15 +104,15 @@ namespace AspNetMvcProject.Controllers
             }
         }
 
-        // GET: Basvuru/Duzenle/5
-        public async Task<IActionResult> Duzenle(int? id)
+        // GET: Basvuru/Duzenle/{guid}
+        public async Task<IActionResult> Duzenle(Guid? publicId)
         {
-            if (id == null)
+            if (publicId == null)
             {
                 return NotFound();
             }
 
-            var basvuru = await _context.Basvurular.FirstOrDefaultAsync(m => m.Id == id);
+            var basvuru = await _context.Basvurular.FirstOrDefaultAsync(m => m.PublicId == publicId);
             if (basvuru == null)
             {
                 return NotFound();
@@ -113,12 +122,12 @@ namespace AspNetMvcProject.Controllers
             return View("Index", basvuru);
         }
 
-        // POST: Basvuru/Duzenle/5
+        // POST: Basvuru/Duzenle/{guid}
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Duzenle(int id, Basvurular model)
+        public async Task<IActionResult> Duzenle(Guid publicId, Basvurular model)
         {
-            if (id != model.Id)
+            if (publicId != model.PublicId)
             {
                 return NotFound();
             }
@@ -129,11 +138,21 @@ namespace AspNetMvcProject.Controllers
                 {
                     // TC Kimlik kontrol (kendi kaydı hariç)
                     var existingApplication = await _context.Basvurular
-                        .FirstOrDefaultAsync(b => b.TCKimlik == model.TCKimlik && b.Id != id);
+                        .FirstOrDefaultAsync(b => b.TCKimlik == model.TCKimlik && b.Id != model.Id);
                     
                     if (existingApplication != null)
                     {
                         ModelState.AddModelError("TCKimlik", "Bu TC Kimlik No ile başka bir başvuru zaten mevcut.");
+                        ViewBag.IsEdit = true;
+                        return View("Index", model);
+                    }
+
+                    // Dosyaları işle
+                    await ProcessFileUploadsAsync(model);
+                    
+                    // Eğer dosya yükleme hatası varsa
+                    if (!ModelState.IsValid)
+                    {
                         ViewBag.IsEdit = true;
                         return View("Index", model);
                     }
@@ -168,6 +187,123 @@ namespace AspNetMvcProject.Controllers
         private bool BasvuruExists(int id)
         {
             return _context.Basvurular.Any(e => e.Id == id);
+        }
+
+        // GET: Basvuru/ViewFile/{publicId}/{fileName}
+        public async Task<IActionResult> ViewFile(Guid publicId, string fileName)
+        {
+            // Güvenlik kontrolü - başvuru sahibi kontrolü
+            var basvuru = await _context.Basvurular.FirstOrDefaultAsync(b => b.PublicId == publicId);
+            if (basvuru == null)
+            {
+                return NotFound();
+            }
+
+            // Dosya yolu oluştur
+            var tcKimlik = basvuru.TCKimlik;
+            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "ogrencibelgeler", tcKimlik, fileName);
+
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("Dosya bulunamadı.");
+            }
+
+            // Dosya türünü belirle
+            var extension = Path.GetExtension(fileName).ToLowerInvariant();
+            var contentType = extension switch
+            {
+                ".pdf" => "application/pdf",
+                ".jpg" => "image/jpeg",
+                ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                _ => "application/octet-stream"
+            };
+
+            // Dosyayı döndür
+            var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
+            return File(fileBytes, contentType, fileName);
+        }
+
+        private async Task<string?> SaveFileAsync(IFormFile file, string tcKimlik, string fileType, Guid publicId)
+        {
+            if (file == null || file.Length == 0)
+                return null;
+
+            // Dosya boyutu kontrolü (5MB)
+            if (file.Length > 5 * 1024 * 1024)
+                throw new InvalidOperationException($"{fileType} dosyası 5MB'dan büyük olamaz.");
+
+            // Dosya türü kontrolü
+            var allowedExtensions = new[] { ".pdf", ".jpg", ".jpeg", ".png" };
+            var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            
+            if (!allowedExtensions.Contains(fileExtension))
+                throw new InvalidOperationException($"{fileType} için sadece PDF, JPG, JPEG ve PNG dosyaları kabul edilir.");
+
+            // TC klasörü oluştur
+            var tcFolder = Path.Combine("wwwroot", "ogrencibelgeler", tcKimlik);
+            var fullTcPath = Path.Combine(Directory.GetCurrentDirectory(), tcFolder);
+            
+            if (!Directory.Exists(fullTcPath))
+                Directory.CreateDirectory(fullTcPath);
+
+            // Dosya adını oluştur
+            var fileName = $"{fileType}_{DateTime.Now:yyyyMMdd_HHmmss}{fileExtension}";
+            var filePath = Path.Combine(tcFolder, fileName);
+            var fullFilePath = Path.Combine(Directory.GetCurrentDirectory(), filePath);
+
+            // Dosyayı kaydet
+            using (var stream = new FileStream(fullFilePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            // Web path döndür - controller action URL'i
+            return $"/Basvuru/ViewFile/{publicId}/{fileName}";
+        }
+
+        private async Task ProcessFileUploadsAsync(Basvurular model)
+        {
+            var files = Request.Form.Files;
+
+            // Her dosya türü için kontrol et ve kaydet
+            foreach (var file in files)
+            {
+                try
+                {
+                    switch (file.Name)
+                    {
+                        case "OgrenciBelgesiFile":
+                            if (file.Length > 0)
+                                model.OgrenciBelgesiPath = await SaveFileAsync(file, model.TCKimlik, "OgrenciBelgesi", model.PublicId);
+                            break;
+                        case "NufusKayitOrnegiFile":
+                            if (file.Length > 0)
+                                model.NufusKayitOrnegiPath = await SaveFileAsync(file, model.TCKimlik, "NufusKayitOrnegi", model.PublicId);
+                            break;
+                        case "TranskriptFile":
+                            if (file.Length > 0)
+                                model.TranskriptPath = await SaveFileAsync(file, model.TCKimlik, "Transkript", model.PublicId);
+                            break;
+                        case "GelirBelgesiFile":
+                            if (file.Length > 0)
+                                model.GelirBelgesiPath = await SaveFileAsync(file, model.TCKimlik, "GelirBelgesi", model.PublicId);
+                            break;
+                        case "IkametgahBelgesiFile":
+                            if (file.Length > 0)
+                                model.IkametgahBelgesiPath = await SaveFileAsync(file, model.TCKimlik, "IkametgahBelgesi", model.PublicId);
+                            break;
+                        case "OzelDurumBelgesiFile":
+                            if (file.Length > 0)
+                                model.OzelDurumBelgesiPath = await SaveFileAsync(file, model.TCKimlik, "OzelDurumBelgesi", model.PublicId);
+                            break;
+                    }
+                }
+                catch (InvalidOperationException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
+            }
         }
     }
 }

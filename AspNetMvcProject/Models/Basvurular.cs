@@ -110,6 +110,9 @@ namespace AspNetMvcProject.Models
         public string? OzelDurumBelgesiPath { get; set; }
 
         // Sistem Alanları
+        [Required]
+        public Guid PublicId { get; set; } = Guid.NewGuid();
+
         public DateTime BasvuruTarihi { get; set; } = DateTime.Now;
 
         public DateTime? GuncellemeTarihi { get; set; }
