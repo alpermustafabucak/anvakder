@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch AspNetMvcProject",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/AspNetMvcProject/bin/Debug/net9.0/AspNetMvcProject.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/AspNetMvcProject",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/AspNetMvcProject/Views"
+      }
+    },
+    {
+      "name": "Launch AspNetMvcProject (browser)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/AspNetMvcProject/bin/Debug/net9.0/AspNetMvcProject.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/AspNetMvcProject",
+      "stopAtEntry": false,
+      "launchBrowser": {
+        "enabled": true,
+        "args": "${auto-detect-url}",
+        "windows": {
+          "command": "cmd.exe",
+          "args": "/C start ${auto-detect-url}"
+        }
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/AspNetMvcProject/Views"
+      }
+    }
+  ]
+}

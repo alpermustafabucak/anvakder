@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Başvuru Başarılı";
+}
+
+<div class="success-container">
+    <div class="success-card">
+        <div class="success-icon">✅</div>
+        <h1 class="success-title">Başvurunuz Alındı!</h1>
+        <p class="success-message">
+            Burs başvurunuz başarıyla sistemimize kaydedilmiştir.
+        </p>
+        <div class="success-info">
+            <p><strong>📧 Bilgilendirme:</strong> Başvurunuzun değerlendirme süreci hakkında e-posta ile bilgilendirileceksiniz.</p>
+            <p><strong>⏰ Süreç:</strong> Başvurular 30 Ağustos 2025 tarihinden sonra değerlendirilmeye başlanacaktır.</p>
+            <p><strong>📞 İletişim:</strong> Sorularınız için dernek iletişim bilgilerini kullanabilirsiniz.</p>
+        </div>
+        <div class="success-actions">
+            <a href="@Url.Action("Index", "Home")" class="btn btn-primary">🏠 Ana Sayfa</a>
+        </div>
+    </div>
+</div>
